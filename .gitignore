@@ -1,0 +1,19 @@
+# Datos originales
+datasets/
+*.csv
+*.rar
+
+# Resultados temporales
+*.cnt
+*.out
+*.log
+
+# Ejecutables y compilación Haskell
+Fissal
+*.hi
+*.o
+dist-newstyle/
+
+# Archivos del sistema y editores
+.DS_Store
+*~
