@@ -1,0 +1,1 @@
+Tiempo de particionamiento a3: 0.49 segundos | CPU: 94% | Memoria máxima: 15000 KB

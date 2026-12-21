@@ -17,3 +17,8 @@ dist-newstyle/
 # Archivos del sistema y editores
 .DS_Store
 *~
+
+# Copias de respaldo
+*.save
+*.save*
+*.csv.p[0-9]*

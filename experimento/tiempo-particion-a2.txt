@@ -1,0 +1,1 @@
+Tiempo de particionamiento a2: 0.39 segundos | CPU: 93% | Memoria máxima: 14692 KB

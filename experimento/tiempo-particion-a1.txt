@@ -1,0 +1,1 @@
+Tiempo de particionamiento: 0.46 segundos | CPU: 94% | Memoria máxima: 14884 KB

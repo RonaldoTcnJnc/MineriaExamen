@@ -25,7 +25,8 @@ data Canasta = Canasta !Int !(S.Set Item)
 
 instance Semigroup Canasta where
   -- COMPLETAR (H3): combinar dos canastas del mismo paciente
-  Canasta e1 s1 <> Canasta e2 s2 = undefined
+  Canasta e1 s1 <> Canasta e2 s2 =
+    Canasta (min e1 e2) (S.union s1 s2)
 
 instance NFData Canasta where
   rnf (Canasta _ s) = rnf s
@@ -35,7 +36,10 @@ data Conteos = Conteos !Int !(M.Map Item Int) !(M.Map (Item, Item) Int)
 
 instance Semigroup Conteos where
   -- COMPLETAR (H6): combinar los conteos de dos nodos
-  Conteos n1 a1 p1 <> Conteos n2 a2 p2 = undefined
+  Conteos n1 a1 p1 <> Conteos n2 a2 p2 =
+    Conteos (n1 + n2)
+            (M.unionWith (+) a1 a2)
+            (M.unionWith (+) p1 p2)
 
 instance Monoid Conteos where
   mempty = Conteos 0 M.empty M.empty
@@ -71,7 +75,11 @@ region r
 
 edad :: Int -> Item
 -- COMPLETAR (H1): EDAD<18, EDAD18-39, EDAD40-59, EDAD60+
-edad e = undefined
+edad e
+  | e < 18    = B.pack "EDAD<18"
+  | e < 40    = B.pack "EDAD18-39"
+  | e < 60    = B.pack "EDAD40-59"
+  | otherwise = B.pack "EDAD60+"
 
 -- COMPLETAR (H2): convertir una linea del CSV en (paciente, canasta).
 -- Columnas (desde 0): 0 documento, 4 region, 11 grupo de diagnostico,
@@ -79,7 +87,27 @@ edad e = undefined
 -- valida (cabecera, numero de columnas distinto de 20, edad no numerica).
 -- Items: servicio, grupo, region y SEXO:F / SEXO:M (la edad va aparte).
 fila :: B.ByteString -> Maybe (Paciente, Canasta)
-fila l = undefined
+fila l =
+  let c = B.split ';' l
+  in if length c /= 20 then Nothing
+     else do
+       (e, resto) <- B.readInt (c !! 14)
+       if not (B.null resto) then Nothing
+       else
+         let sexo = c !! 13
+             sexoItem
+               | sexo == B.pack "Femenino"  = B.pack "SEXO:F"
+               | sexo == B.pack "Masculino" = B.pack "SEXO:M"
+               | otherwise                  = B.empty
+         in if B.null sexoItem then Nothing
+            else
+              let conjunto = S.fromList
+                    [ servicio (c !! 16)
+                    , grupo (c !! 11)
+                    , region (c !! 4)
+                    , sexoItem
+                    ]
+              in Just (c !! 0, Canasta e conjunto)
 
 leerFilas :: FilePath -> IO [B.ByteString]
 leerFilas f = do
@@ -93,7 +121,11 @@ leerFilas f = do
 ---------------------------------------------------------------
 canastas :: [B.ByteString] -> M.Map Paciente Canasta
 -- COMPLETAR (H4): una canasta por paciente
-canastas ls = undefined
+canastas = foldl' agregar M.empty
+  where
+    agregar m l = case fila l of
+      Nothing -> m
+      Just (paciente, canasta) -> M.insertWith (<>) paciente canasta m
 
 items :: Canasta -> [Item]
 items (Canasta e s) = S.toAscList (S.insert (edad e) s)
@@ -104,7 +136,14 @@ items (Canasta e s) = S.toAscList (S.insert (edad e) s)
 -- COMPLETAR (H5): contar canastas, cada item y cada par (x, y) con x < y.
 -- Se cuentan TODOS los pares, sin poda (ver pregunta 4).
 contar :: M.Map Paciente Canasta -> Conteos
-contar m = undefined
+contar m = foldl' acumular mempty (M.elems m)
+  where
+    acumular (Conteos n a p) canasta =
+      let xs = items canasta
+          a' = foldl' (\acc x -> M.insertWith (+) x 1 acc) a xs
+          pares = [(x, y) | (x:ys) <- tails xs, y <- ys]
+          p' = foldl' (\acc par -> M.insertWith (+) par 1 acc) p pares
+      in Conteos (n + 1) a' p'
 
 ---------------------------------------------------------------
 -- 4. Reglas X -> Y con poda Apriori
@@ -115,7 +154,27 @@ data Regla = Regla { ant, cons :: Item, soporte, confianza, lift :: Double }
 -- soporte >= minsup y confianza >= minconf, ordenadas por lift
 -- de mayor a menor. Use la poda Apriori: solo pares de items frecuentes.
 reglas :: Double -> Double -> Conteos -> [Regla]
-reglas minsup minconf (Conteos n a p) = undefined
+reglas minsup minconf (Conteos n a p)
+  | n == 0 = []
+  | otherwise = sortBy (comparing (Down . lift)) candidatas
+  where
+    frecuentes = M.filter (\k -> fromIntegral k / fromIntegral n >= minsup) a
+
+    generar ((x, y), k) =
+      let s = fromIntegral k / fromIntegral n
+          regla antecedente consecuente =
+            let confianza' = fromIntegral k / fromIntegral (a M.! antecedente)
+                soporteConsecuente =
+                  fromIntegral (a M.! consecuente) / fromIntegral n
+                lift' = confianza' / soporteConsecuente
+            in if s >= minsup && confianza' >= minconf
+               then [Regla antecedente consecuente s confianza' lift']
+               else []
+      in if M.member x frecuentes && M.member y frecuentes
+         then regla x y ++ regla y x
+         else []
+
+    candidatas = concatMap generar (M.toList p)
 
 mostrar :: Conteos -> [Regla] -> IO ()
 mostrar (Conteos n a _) rs = do

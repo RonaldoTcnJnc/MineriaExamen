@@ -1,0 +1,1 @@
+Tiempo de conteo Nodo 2: 0.64 segundos | CPU: 99% | Memoria máxima: 116896 KB

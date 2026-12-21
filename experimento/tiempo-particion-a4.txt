@@ -1,0 +1,1 @@
+Tiempo de particionamiento a4: 0.63 segundos | CPU: 95% | Memoria máxima: 14592 KB
