@@ -1,0 +1,548 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{graphicx}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  pdftitle={Reglas de asociación distribuidas en Haskell: FISSAL}
+}
+
+\newcommand{\pendiente}[1]{\textcolor{red}{\textbf{[Pendiente: #1]}}}
+\newcommand{\evidencia}{\texttt{experimento/evidencias-experimentales/}}
+
+\title{Reglas de asociación distribuidas en Haskell\\
+Atenciones oncológicas del FISSAL}
+\author{Equipo del tercer examen parcial -- UNSAAC}
+\date{Minería de Datos -- UNSAAC\\22 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Pregunta 1: Los datos y su lectura}
+
+\subsection{Filas, pacientes y fechas}
+
+La tabla resume los cuatro archivos usados en los experimentos. Las filas son
+atenciones; un mismo paciente puede aparecer varias veces y en más de un archivo.
+
+\begin{center}
+\begin{tabular}{lrrll}
+\toprule
+Archivo & Filas & Pacientes & Fecha mínima & Fecha máxima \\
+\midrule
+\texttt{a1.csv} & 472\,630 & 42\,336 & 2018-10-05 & 2020-12-30 \\
+\texttt{a2.csv} & 401\,459 & 39\,358 & 2013-03-25 & 2021-12-31 \\
+\texttt{a3.csv} & 513\,130 & 52\,600 & 2021-07-14 & 2022-12-30 \\
+\texttt{a4.csv} & 661\,925 & 63\,086 & 2022-07-20 & 2023-12-28 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Los rangos son fechas observadas, no necesariamente el periodo nominal del archivo.
+Se encontraron atenciones fuera de dicho periodo. Los datos y hashes por archivo
+están en \url{../experimento/evidencias-experimentales/evidencias-informe/datos-estadisticas.txt}.
+
+\subsection{Columnas constantes y fechas fuera del periodo}
+
+En cada archivo, las columnas \texttt{PERIODO}, \texttt{GRUPO\_COBERTURA} y
+\texttt{FECHA\_CORTE} son constantes dentro de sus filas. No separan pacientes ni
+atenciones por una característica variable; incluirlas produciría asociaciones
+triviales, no patrones entre perfiles o servicios.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Archivo & Filas fuera del año nominal & Campos por fila \\
+\midrule
+\texttt{a1.csv} (2020) & 234\,236 & 20 en todas las filas \\
+\texttt{a2.csv} (2021) & 24\,330 & 20 en todas las filas \\
+\texttt{a3.csv} (2022) & 37\,135 & 20 en todas las filas \\
+\texttt{a4.csv} (2023) & 45\,306 & 20 en todas las filas \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Los rangos observados incluyen fechas de otros años: por ello se reportan como
+rangos observados y no se asume que el nombre del archivo filtre por
+\texttt{FECHA\_ATENCION}.
+
+\subsection{Lectura, codificación y ByteString}
+
+En este entorno (GHC 9.4.7), la localidad es UTF-8 (la salida de \texttt{locale}
+indica \texttt{es\_MX.UTF-8}) y \texttt{readFile} leyó \texttt{a1.csv} sin error:
+\texttt{length . lines} devuelve 472\,631, contando la cabecera; el archivo contiene
+472\,630 atenciones reales. Los primeros bytes son
+\texttt{EF BB BF 44 4F 43 55 4D 45 4E 54 4F 5F 41 4E 4F}: el archivo empieza
+con la marca BOM UTF-8 seguida de \texttt{DOCUMENTO\_ANONIMIZADO}. Las tildes
+se representan con varios bytes UTF-8; en una localidad no compatible podrían
+decodificarse mal o producir un error. Aquí no ocurre porque la localidad es UTF-8.
+
+\texttt{ByteString} permite procesar el archivo como bytes, separar por el
+delimitador ASCII y evitar convertir todo el archivo a caracteres Unicode. No
+significa que el contenido deje de estar codificado en UTF-8: las etiquetas
+acentuadas deben compararse con sus bytes UTF-8 correspondientes.
+
+\texttt{fila} recibe cada línea, verifica que tenga 20 campos y que la edad sea
+entera, normaliza el sexo, transforma región, grupo y servicio en ítems y agrupa
+por el documento anonimizado. Aplicando la función cargada de \texttt{Fissal.hs}
+a las dos primeras líneas de datos de \texttt{a1.csv} se obtuvo:
+
+\begin{verbatim}
+("100029", "EDAD40-59", ["G:MAMA", "LIMA", "S:CE", "SEXO:F"])
+("100051", "EDAD60+", ["G:MAMA", "LIMA", "S:CE", "SEXO:F"])
+\end{verbatim}
+
+Los documentos completos se muestran abreviados. Ambas filas tenían 20 campos;
+la primera corresponde a edad 56 y la segunda a edad 67. En H1, los límites se
+aplican con \texttt{e < 18}, \texttt{e < 40}, \texttt{e < 60} y el resto como
+\texttt{EDAD60+}. H2 devuelve \texttt{Nothing} para cabecera, ancho distinto de
+20, edad no numérica o sexo diferente de femenino/masculino.
+
+En los cuatro archivos se verificó también que todas las líneas contienen
+exactamente 20 campos al dividir por punto y coma: el archivo \texttt{a1.csv}
+tiene \texttt{472630} líneas de datos con 20 campos y sus separadores. Algunos
+nombres de establecimientos contienen comillas dobles, pero las comillas aparecen
+como caracteres dentro del campo y no como separadores: no se encontró ningún
+campo que contenga el carácter \texttt{;}. Por ello, \texttt{B.split ';'} es seguro
+para el CSV observado: las comillas no modifican la separación en punto y coma.
+
+\section{Pregunta 2: Cálculo a mano}
+
+Para el cálculo manual se usan únicamente diagnóstico, servicio, edad y sexo;
+se excluye región. Las 17 atenciones de la guía se agrupan en 8 pacientes, por lo
+que hay 8 transacciones.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{imagenes/WhatsApp Image 2026-12-21 at 10.44.50 PM.jpeg}
+\caption{Construcción manual de las ocho canastas por paciente y sus ítems.}
+\label{fig:canastas-mano}
+\end{figure}
+
+El archivo \texttt{mano.csv} fue reemplazado por las 17 atenciones de la tabla del
+examen, con 20 campos y textos completos compatibles con \texttt{Fissal.hs}:
+\texttt{LIMA METROPOLITANA}, \texttt{Femenino/Masculino},
+\texttt{Consulta externa}, \texttt{Apoyo al diagnóstico},
+\texttt{Internamiento en EESS sin intervención quirúrgica} e
+\texttt{Intervención médico-quirúrgica ambulatoria}. Cada paciente aporta una
+transacción, con unión de ítems y edad mínima.
+
+La ejecución verificada fue:
+
+\begin{verbatim}
+./Fissal local 0.375 0 mano.csv +RTS -N16 -s
+Canastas: 8   items distintos: 16   reglas: 24
+\end{verbatim}
+
+Las reglas clave coinciden con el cálculo manual:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Regla & Soporte & Confianza & Lift \\
+\midrule
+\texttt{EDAD<18} $\rightarrow$ \texttt{G:LEUCEMIA} & 0.375 & 1.000 & 2.00 \\
+\texttt{G:LEUCEMIA} $\rightarrow$ \texttt{EDAD<18} & 0.375 & 0.750 & 2.00 \\
+\texttt{G:LEUCEMIA} $\rightarrow$ \texttt{S:HOSP} & 0.375 & 0.750 & 1.50 \\
+\texttt{S:HOSP} $\rightarrow$ \texttt{G:LEUCEMIA} & 0.375 & 0.750 & 1.50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La salida completa está guardada en
+\texttt{evidencias-informe/mano.log}. La región se excluye del cálculo manual
+pero sí se incluye como ítem en la ejecución del programa.
+
+\subsection{Ítems y pares frecuentes}
+
+Con soporte mínimo $3/8$, los ítems frecuentes son:
+\texttt{EDAD<18} (3), \texttt{G:LEUCEMIA} (4), \texttt{SEXO:F} (5),
+\texttt{SEXO:M} (3), \texttt{S:CE} (8) y \texttt{S:HOSP} (4).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{imagenes/WhatsApp Image 2026-12-21 at 10.45.24 PM.jpeg}
+\caption{Cálculo manual de soportes por paciente y por atención para \texttt{S:HOSP}.}
+\label{fig:soportes-mano}
+\end{figure}
+
+Los pares frecuentes son:
+\texttt{EDAD<18--G:LEUCEMIA} (3),
+\texttt{EDAD<18--S:CE} (3),
+\texttt{G:LEUCEMIA--S:CE} (4),
+\texttt{G:LEUCEMIA--S:HOSP} (3),
+\texttt{S:CE--S:HOSP} (4),
+\texttt{S:CE--SEXO:F} (5) y
+\texttt{S:CE--SEXO:M} (3).
+
+Hay 14 ítems distintos en las canastas sin región: 6 frecuentes y 8
+infrecuentes. Apriori
+permite descartar antes del conteo los 76 pares que contienen al menos un ítem
+infrecuente, porque ningún superconjunto de un ítem infrecuente puede alcanzar
+el soporte mínimo.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.78\textwidth,page=1]{imagenes/2.b.pdf}
+\caption{Hoja manuscrita de ítems frecuentes, candidatos Apriori y soporte mínimo $3/8$.}
+\label{fig:apriori-mano}
+\end{figure}
+
+\subsection{Reglas solicitadas}
+
+Los siguientes valores se calculan sobre las canastas de la tabla del examen.
+Las reglas de soporte menor que $3/8$ se calculan igualmente porque la pregunta
+las solicita explícitamente.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Regla & Soporte & Confianza & Lift \\
+\midrule
+\texttt{EDAD<18} $\rightarrow$ \texttt{G:LEUCEMIA} & 0.375 & 1.000 & 2.00 \\
+\texttt{G:LEUCEMIA} $\rightarrow$ \texttt{EDAD<18} & 0.375 & 0.750 & 2.00 \\
+\texttt{G:LEUCEMIA} $\rightarrow$ \texttt{S:HOSP} & 0.375 & 0.750 & 1.50 \\
+\texttt{SEXO:F} $\rightarrow$ \texttt{S:HOSP} & 0.250 & 0.400 & 0.80 \\
+\texttt{G:PROSTATA} $\rightarrow$ \texttt{SEXO:M} & 0.125 & 1.000 & 2.67 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{imagenes/WhatsApp Image 2026-12-21 at 10.48.04 PM.jpeg}
+\caption{Cálculo manual de soporte, confianza y lift de las reglas solicitadas.}
+\label{fig:reglas-mano}
+\end{figure}
+
+Un lift mayor que 1 indica asociación positiva respecto de la frecuencia base;
+menor que 1 indica asociación negativa. Así, menores de 18 años aparecen
+asociados con leucemia (lift 2), mientras que \texttt{SEXO:F} y
+\texttt{S:HOSP} tienen asociación negativa leve en esta muestra (lift 0.8).
+La regla próstata--sexo masculino tiene lift alto, pero solo cuenta con una
+transacción de soporte; debe interpretarse junto con ese tamaño pequeño.
+
+La ejecución corregida confirma también las relaciones solicitadas:
+\texttt{SEXO:F} $\rightarrow$ \texttt{S:HOSP} tiene soporte 0.250, confianza
+0.400 y lift 0.80; \texttt{G:PROSTATA} $\rightarrow$ \texttt{SEXO:M} tiene
+0.125, 1.000 y 2.67. La segunda se basa en una sola transacción y debe interpretarse
+con cautela.
+
+\subsection{Reglas hacia consulta externa}
+
+En las canastas del ejemplo, \texttt{S:CE} aparece en los 8 pacientes. Por tanto,
+para cualquier antecedente presente, su probabilidad es 1 y el lift hacia
+\texttt{S:CE} es 1. Esto ilustra que una consecuencia ubicua no aporta asociación
+por encima de su frecuencia base.
+
+\section{Pregunta 3: Minería en una computadora}
+
+\subsection{Monoides y paralelismo}
+
+\texttt{Canasta} combina edades con \texttt{min} e ítems con unión de conjuntos.
+Ambas operaciones son asociativas; el neutro conceptual es
+\texttt{Canasta maxBound S.empty}. \texttt{Conteos} combina el número de
+transacciones por suma y los mapas mediante suma por clave; su neutro es
+\texttt{Conteos 0 M.empty M.empty}. Por tanto, los conteos pueden agruparse y
+fusionarse en distinto orden sin cambiar el resultado.
+
+Las funciones completadas realizan lo siguiente:
+\begin{description}[leftmargin=1.2cm,style=nextline]
+  \item[H1] Discretiza edad en \texttt{EDAD<18}, \texttt{EDAD18-39},
+  \texttt{EDAD40-59} y \texttt{EDAD60+}.
+  \item[H2] Valida y convierte una fila en una clave de paciente y una canasta.
+  \item[H3] Une canastas del mismo paciente usando edad mínima y unión de ítems.
+  \item[H4] Agrupa las filas por identificador anonimizado.
+  \item[H5] Cuenta transacciones, ítems y pares no ordenados una sola vez.
+  \item[H6] Suma conteos de nodos, ítems y pares mediante mapas.
+  \item[H7] Calcula soporte, confianza y lift; filtra por soporte y confianza y
+  ordena las reglas por lift descendente.
+\end{description}
+
+En modo local, \texttt{parMap rdeepseq} procesa en paralelo las canastas de los
+archivos. La unión de mapas, el conteo global y la generación de reglas ocurren
+después en el coordinador. Con cuatro archivos, como máximo hay cuatro tareas
+principales de este nivel.
+
+\subsection{Mediciones locales}
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+N & Canastas & Ítems & Reglas & Elapsed (s) & Residencia máxima (bytes) \\
+\midrule
+1  & 115\,703 & 24 & 194 & 2.640 & 315\,152\,992 \\
+16 & 115\,703 & 24 & 194 & 1.600 & 464\,825\,296 \\
+24 & 115\,703 & 24 & 194 & 1.630 & 343\,133\,864 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El speedup observado de N1 a N16 es $2.640/1.600 = 1.65\times$, y de N1 a
+N24 es $2.640/1.630 = 1.62\times$. Aplicando $S(N)=1/((1-P)+P/N)$, la fracción
+paralelizable estimada es $P=0.4202$ para $N=16$ y $P=0.3992$ para $N=24$;
+ambos valores son aproximaciones de esta ejecución. La residencia máxima fue
+mayor con N16 que con N1, por lo que la aceleración tuvo un costo de memoria.
+Estas mediciones se realizaron en el nodo 1 del clúster, con 16 núcleos físicos
+y 24 lógicos; no corresponden a la laptop usada para redactar el informe.
+
+El modo local crea exactamente cuatro sparks, uno por cada archivo, porque
+\texttt{parMap rdeepseq canastas ms'}. En el registro N16 se convirtieron tres
+de los cuatro y uno se disipó; en N24 ocurrió lo mismo. Si el cálculo Amdahl
+usa el límite práctico $k=4$, el valor estimado es
+$P=(1-1/1.65)/(1-1/4)=0.5253$, aproximadamente 53\%. Para los cálculos con
+16 o 24 núcleos, $P$ se obtiene como 42\% y 40\%, respectivamente. Los tres
+valores describen distintos niveles del límite paralelo y no deben presentarse
+como fracciones físicas incompatibles.
+
+\subsection{Quince reglas con mayor lift}
+
+\begin{longtable}{p{3.0cm}p{3.0cm}rrr}
+\toprule
+Antecedente & Consecuente & Soporte & Confianza & Lift \\
+\midrule
+\endhead
+\texttt{EDAD<18} & \texttt{G:LEUCEMIA} & 0.0323 & 0.7521 & 8.92 \\
+\texttt{G:LEUCEMIA} & \texttt{EDAD<18} & 0.0323 & 0.3828 & 8.92 \\
+\texttt{G:PROSTATA} & \texttt{SEXO:M} & 0.1040 & 0.9998 & 3.38 \\
+\texttt{SEXO:M} & \texttt{G:PROSTATA} & 0.1040 & 0.3519 & 3.38 \\
+\texttt{G:LEUCEMIA} & \texttt{S:HOSP} & 0.0404 & 0.4795 & 2.79 \\
+\texttt{EDAD<18} & \texttt{S:HOSP} & 0.0190 & 0.4425 & 2.58 \\
+\texttt{S:CE\_NOMED} & \texttt{S:QX\_AMB} & 0.0283 & 0.3593 & 2.54 \\
+\texttt{S:CE\_NOMED} & \texttt{S:EMERG} & 0.0405 & 0.5139 & 2.49 \\
+\texttt{S:CE\_NOMED} & \texttt{S:QX\_INTERN} & 0.0241 & 0.3059 & 2.28 \\
+\texttt{EDAD<18} & \texttt{S:QX\_AMB} & 0.0133 & 0.3108 & 2.20 \\
+\texttt{S:CE\_NOMED} & \texttt{S:OTRO} & 0.0510 & 0.6474 & 2.19 \\
+\texttt{G:PROSTATA} & \texttt{EDAD60+} & 0.0919 & 0.8838 & 2.10 \\
+\texttt{S:EMERG} & \texttt{S:HOSP} & 0.0727 & 0.3527 & 2.05 \\
+\texttt{S:HOSP} & \texttt{S:EMERG} & 0.0727 & 0.4233 & 2.05 \\
+\texttt{S:QX\_INTERN} & \texttt{S:OTRO} & 0.0769 & 0.5738 & 1.94 \\
+\bottomrule
+\end{longtable}
+
+La regla de mayor lift relaciona edad menor de 18 con leucemia: el lift 8.92
+significa que la coocurrencia es 8.92 veces la esperada bajo independencia en
+estas canastas. No implica causalidad. Las reglas inversas comparten lift y
+soporte, pero tienen confianza distinta porque cambia el antecedente.
+
+\section{Pregunta 4: Minería en el clúster}
+
+\subsection{Comparación de escenarios}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Ejecución & Canastas & Ítems & Reglas \\
+\midrule
+Local & 115\,703 & 24 & 194 \\
+Escenario A: un archivo por nodo & 197\,380 & 24 & 173 \\
+Escenario B: partición por paciente & 115\,703 & 24 & 194 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El escenario B coincide exactamente con local: la partición por hash mantiene
+unidas todas las atenciones de cada paciente. En A, la transacción es el paciente
+dentro de cada archivo; al fusionar, una persona que aparece en varios archivos
+se cuenta más de una vez. Se encontraron 44\,978 pacientes en más de un archivo.
+
+Los top 15 de B y local coinciden exactamente. A comparte 11 de sus 15 reglas
+principales con local. Entre las reglas que aparecen solo en el top de local
+están \texttt{S:CE\_NOMED}$\rightarrow$\texttt{S:QX\_AMB} y
+\texttt{EDAD<18}$\rightarrow$\texttt{S:QX\_AMB}; en el top de A aparecen, por
+ejemplo, \texttt{EDAD<18}$\rightarrow$\texttt{SEXO:M} y
+\texttt{G:LEUCEMIA}$\rightarrow$\texttt{SEXO:M}.
+
+\subsection{Definición de transacción}
+
+Una transacción es la unidad que agrupa todas las atenciones válidas usadas para
+cada conteo. En el escenario A, la transacción es el paciente dentro de un solo
+año o archivo; si el mismo documento aparece en varios archivos, se trata como
+un paciente distinto en cada lote y puede generar más de una transacción. En el
+escenario B, la transacción es el paciente global: el hash agrupa en un mismo nodo
+todas sus atenciones de los cuatro archivos y la edad mínima y la unión de ítems
+consolidan su historia.
+
+El escenario A es apropiado, por ejemplo, para preguntar: ``¿qué combinaciones
+de diagnóstico, edad y servicios caracterizan las atenciones registradas en el
+periodo 2023?'', siempre dentro de ese archivo como cohorte independiente. Esta
+pregunta no busca cruzar historiales entre períodos. Como las fechas observadas
+cruzan años, A no debe describirse como análisis estrictamente anual sin filtrar
+primero por \texttt{FECHA\_ATENCION}. El escenario B respondería mejor una
+pregunta longitudinal como ``¿qué patrones aparecen en la historia consolidada
+de cada paciente oncólogo?''.
+
+\subsection{Por qué se fusionan conteos}
+
+La confianza global no es el promedio simple de las confianzas locales: se
+calcula sumando los conteos de pares y antecedentes. Para
+\texttt{G:ESTOMAGO} $\rightarrow$ \texttt{EDAD60+}, los conteos del escenario B son:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Nodo & Antecedente & Par & Confianza local \\
+\midrule
+1 & 3\,857 & 2\,316 & 0.600467 \\
+2 & 3\,931 & 2\,368 & 0.602391 \\
+3 & 3\,773 & 2\,248 & 0.595812 \\
+4 & 3\,661 & 2\,134 & 0.582901 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El promedio simple es 0.595393; la confianza global es
+$9\,066/15\,222 = 0.595585$. Aunque la diferencia es pequeña, no son iguales.
+En general, la confianza fusionada es el promedio local ponderado por el número
+de antecedentes de cada nodo. Las reglas no se fusionan directamente porque sus
+métricas son cocientes; se suman los conteos de pares y antecedentes y se
+recalculan las métricas globales.
+
+\subsection{Poda distribuida}
+
+Considérese \texttt{EDAD<18}$\rightarrow$\texttt{S:QX\_AMB}. Globalmente hay
+1\,543 pares de 115\,703 canastas, soporte 0.0133, por encima de 0.01. Los
+conteos locales del par son 383, 366, 362 y 432. Si cada nodo aplicara por error
+el umbral absoluto global $0.01\times115\,703\approx1\,157$ a su propio conteo,
+los cuatro lo descartarían aunque el total es frecuente. El criterio local
+correcto usa el denominador local $N_i$; aquí el soporte del par supera 0.01 en
+cada nodo.
+
+Además, la confianza global de esta regla es 0.310775, mientras que en los nodos
+2 y 3 es 0.292099 y 0.298680. Podar reglas por confianza local mínima 0.3 puede
+descartar una regla que sí cumple el umbral global.
+
+Para una estrategia segura de dos rondas: (1) cada nodo identifica y envía la
+unión de sus itemsets localmente frecuentes, calculando soporte sobre su propio
+$N_i$; (2) todos los nodos cuentan esos candidatos y envían sus conteos, que el
+coordinador suma antes de calcular soporte, confianza y lift globales. Si un
+itemset tiene soporte global al menos $s$, entonces
+$\sum_i c_i/\sum_i N_i\ge s$. Como esto es un promedio ponderado de los soportes
+locales $c_i/N_i$, al menos uno debe ser $\ge s$; por eso la unión de candidatos
+frecuentes locales no omite un itemset globalmente frecuente.
+
+\section{Pregunta 5: Mediciones e interpretación}
+
+\subsection{Tiempos y comunicación}
+
+\begin{center}
+\begin{tabular}{p{3.2cm}p{5.5cm}p{5.2cm}}
+\toprule
+Fase & Escenario A & Escenario B \\
+\midrule
+Partición & No aplica: cada nodo usa su CSV local. &
+0.420, 0.883, 1.150 y 4.420 s por archivo. \\
+Transferencia CSV & No se transfieren CSV; los nodos envían conteos. &
+461\,127\,761 bytes de carga útil; 697\,201\,039 bytes de tráfico físico estimado.
+Suma de SCP: 29.53 s. \\
+Conteo & 0.630, 1.170, 2.170 y 6.397 s por nodo. &
+Barrera simultánea: máximo interno 5.214886 s; tiempo desde coordinador
+10.652904 s. \\
+Transferencia de conteos & 20\,610 bytes; suma de SCP 1.09 s. &
+20\,561 bytes; suma de SCP 0.98 s. \\
+Fusión & 0.010 s. & 0.010 s. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Los tiempos individuales de partición, SCP y conteo no son todos mediciones de
+pared concurrentes, por lo que no se suman para inventar un tiempo total. El modo
+local tardó 1.600 s; en B, solo la barrera interna de conteo fue 5.215 s y el
+tiempo observado desde el coordinador fue 10.653 s, antes de incluir en esa
+medición toda la fase previa de partición y transferencia. En este volumen el
+costo de mover datos supera el ahorro observado de cómputo.
+La carga útil CSV fue 461\,127\,761 bytes y el tráfico físico estimado fue
+697\,201\,039 bytes, frente a solo 20\,561 bytes transferidos como conteos .cnt.
+El punto de equilibrio no puede estimarse con precisión sin una medición global
+de extremo a extremo y pruebas con otros volúmenes. Cualitativamente, el clúster
+conviene cuando el costo local de cómputo o memoria supera el costo adicional de
+particionar, mover CSV y fusionar conteos; para volúmenes mayores, el ahorro puede
+aumentar si el cómputo domina y la red no se satura.
+
+\subsection{Clasificación de reglas}
+
+\begin{itemize}[leftmargin=*]
+  \item Útiles: \texttt{EDAD<18} $\rightarrow$ \texttt{G:LEUCEMIA}
+  (soporte 0.0323, confianza 0.7521, lift 8.92) y
+  \texttt{G:LEUCEMIA} $\rightarrow$ \texttt{S:HOSP}
+  (0.0404, 0.4795, 2.79).
+  \item Triviales o esperables: \texttt{G:CUELLO\_UTERINO} $\rightarrow$
+  \texttt{SEXO:F} (0.2594, 1.0000, 1.42) y
+  \texttt{G:MAMA} $\rightarrow$ \texttt{SEXO:F}
+  (0.2682, 0.9615, 1.36). También \texttt{G:PROSTATA} $\rightarrow$
+  \texttt{SEXO:M} (0.1040, 0.9998, 3.38) es fuerte pero esperable por la
+  definición del diagnóstico.
+  \item Negativas: \texttt{G:LEUCEMIA} $\rightarrow$ \texttt{SEXO:F}
+  (soporte 0.0398, confianza 0.4723, lift 0.67) y
+  \texttt{EDAD<18} $\rightarrow$ \texttt{SEXO:F}
+  (0.0191, 0.4449, 0.63).
+\end{itemize}
+
+Estas reglas tienen lifts más claramente menores que 1 que los ejemplos
+anteriores de lift 0.99; indican asociación negativa en estos datos, no
+causalidad.
+
+En \texttt{G:PROSTATA}$\rightarrow$\texttt{SEXO:M}, los conteos fusionados son
+12\,032 pares de 12\,035 pacientes con antecedente; tres canastas no cumplen la
+regla. Deben revisarse como posibles particularidades o problemas de codificación,
+sin suponer una causa clínica. Esta regla se clasifica aquí como esperable, no
+como conocimiento nuevo.
+
+\subsection{Estabilidad por periodo}
+
+De 2020 a 2023 hay 147 pares de reglas presentes en los cuatro periodos. La cifra de 112
+corresponde a una intersección distinta que incluye también 2019, periodo adicional
+que no forma parte de los cuatro archivos principales.
+
+El número de reglas por archivo aumenta de 152 en 2020 a 171 en 2021 y 184 en
+2022 y 2023. Las reglas restantes cambian al variar la distribución de diagnósticos,
+edades y servicios, así como por la aplicación de los umbrales de soporte y
+confianza. Por ejemplo, \texttt{G:PROSTATA}$\rightarrow$\texttt{SEXO:M} aparece
+en los cuatro periodos: su confianza va de 0.9992 a 1.0000 y su lift de 3.51 a
+3.68. En cambio, \texttt{EDAD<18}$\rightarrow$\texttt{S:HOSP} aparece en 2020
+(soporte 0.0195, confianza 0.3586, lift 2.59) y 2023 (0.0126, 0.3048, 3.01),
+pero no en 2021 ni 2022 con los umbrales utilizados. La estabilidad de una regla
+no implica causalidad ni que su frecuencia sea idéntica en cada periodo.
+
+\subsection{Recomendaciones}
+
+\begin{enumerate}[leftmargin=*]
+  \item Evaluar rutas de seguimiento para menores con leucemia, sustentadas en
+  \texttt{EDAD<18} $\rightarrow$ \texttt{G:LEUCEMIA}
+  (soporte 0.0323, confianza 0.7521, lift 8.92).
+  \item Revisar la coordinación de atención hospitalaria para leucemia, sustentada en
+  \texttt{G:LEUCEMIA} $\rightarrow$ \texttt{S:HOSP}
+  (soporte 0.0404, confianza 0.4795, lift 2.79).
+\end{enumerate}
+
+Estas reglas describen asociaciones observadas; no demuestran causalidad ni
+reemplazan la evaluación clínica.
+
+\section*{Reproducibilidad}
+
+Las mediciones originales, logs y conteos por nodo están en
+\evidencia. Los CSV originales no se incluyen en el repositorio y deben estar
+disponibles localmente para repetir el procesamiento. Comandos principales:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small]
+ghc -O2 -threaded -rtsopts Fissal.hs -o Fissal
+./Fissal local 0.01 0.3 experimento/a1.csv experimento/a2.csv \
+  experimento/a3.csv experimento/a4.csv +RTS -N1 -s
+\end{lstlisting}
+
+\end{document}

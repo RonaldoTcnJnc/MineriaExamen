@@ -1,0 +1,50 @@
+Canastas: 8   items distintos: 16   reglas: 24
+X                -> Y                 soporte confianza     lift
+EDAD<18          -> G:LEUCEMIA         0.3750   1.0000     2.00
+G:LEUCEMIA       -> EDAD<18            0.3750   0.7500     2.00
+G:LEUCEMIA       -> S:HOSP             0.3750   0.7500     1.50
+S:HOSP           -> G:LEUCEMIA         0.3750   0.7500     1.50
+REGIONES         -> SEXO:F             0.5000   0.8000     1.28
+SEXO:F           -> REGIONES           0.5000   0.8000     1.28
+G:LEUCEMIA       -> REGIONES           0.3750   0.7500     1.20
+REGIONES         -> G:LEUCEMIA         0.3750   0.6000     1.20
+REGIONES         -> S:HOSP             0.3750   0.6000     1.20
+S:HOSP           -> REGIONES           0.3750   0.7500     1.20
+EDAD<18          -> S:CE               0.3750   1.0000     1.00
+S:CE             -> EDAD<18            0.3750   0.3750     1.00
+G:LEUCEMIA       -> S:CE               0.5000   1.0000     1.00
+S:CE             -> G:LEUCEMIA         0.5000   0.5000     1.00
+LIMA             -> S:CE               0.3750   1.0000     1.00
+S:CE             -> LIMA               0.3750   0.3750     1.00
+REGIONES         -> S:CE               0.6250   1.0000     1.00
+S:CE             -> REGIONES           0.6250   0.6250     1.00
+S:CE             -> S:HOSP             0.5000   0.5000     1.00
+S:HOSP           -> S:CE               0.5000   1.0000     1.00
+S:CE             -> SEXO:F             0.6250   0.6250     1.00
+SEXO:F           -> S:CE               0.6250   1.0000     1.00
+S:CE             -> SEXO:M             0.3750   0.3750     1.00
+SEXO:M           -> S:CE               0.3750   1.0000     1.00
+       1,873,032 bytes allocated in the heap
+         150,720 bytes copied during GC
+         216,144 bytes maximum residency (1 sample(s))
+         156,592 bytes maximum slop
+              82 MiB total memory in use (0 MB lost due to fragmentation)
+
+                                     Tot time (elapsed)  Avg pause  Max pause
+  Gen  0         0 colls,     0 par    0.000s   0.000s     0.0000s    0.0000s
+  Gen  1         1 colls,     0 par    0.000s   0.000s     0.0003s    0.0003s
+
+  TASKS: 34 (1 bound, 33 peak workers (33 total), using -N16)
+
+  SPARKS: 1 (0 converted, 0 overflowed, 0 dud, 0 GC'd, 1 fizzled)
+
+  INIT    time    0.007s  (  0.021s elapsed)
+  MUT     time    0.001s  (  0.002s elapsed)
+  GC      time    0.000s  (  0.000s elapsed)
+  EXIT    time    0.004s  (  0.008s elapsed)
+  Total   time    0.012s  (  0.031s elapsed)
+
+  Alloc rate    1,600,865,632 bytes per MUT second
+
+  Productivity   9.9% of total user, 5.2% of total elapsed
+

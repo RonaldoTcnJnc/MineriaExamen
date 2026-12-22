@@ -16,10 +16,10 @@ Contiene:
 
 Pregunta 2
 ----------
-Archivo: mano.log
-Contiene: 8 canastas, 19 items distintos y 20 reglas con soporte mínimo 0.375.
-Base también disponible: mano.csv.
-Resultado adicional: el programa encuentra 8 transacciones/pacientes en lugar de 17 atenciones individuales.
+El mano.csv y mano.log actuales no reproducen la tabla de 17 atenciones de la guía.
+No usar mano.log como evidencia de la pregunta 2. Sustituirlo después de ejecutar
+el programa con el mano.csv corregido que corresponda a la tabla del examen.
+El conteo manual agrupa las 17 atenciones en 8 transacciones por paciente.
 
 Pregunta 3
 ----------
@@ -50,8 +50,8 @@ Pregunta 5
 - clasificacion-reglas.txt: útiles, triviales, negativas y recomendaciones.
 - 15-reglas-mayor-lift.txt: 15 reglas principales globales.
 
-Interpretación que aún debe redactarse en el PDF
-------------------------------------------------
+Puntos para revisar en el PDF final
+-----------------------------------
 1. Explicar por qué el procesamiento local coincide exactamente con el escenario B.
 2. Explicar por qué el escenario A produce menos canastas equivalentes y no coincide con local.
 3. Comparar los 15 primeros resultados por lift y justificarlo.
@@ -61,6 +61,12 @@ Interpretación que aún debe redactarse en el PDF
    - Máximo de los cuatro tiempos internos para la barrera paralela de conteo B: 5.214886 s.
    - Tiempo global observado desde el coordinador: 10.652904 s.
    - No sumar los cuatro conteos como tiempo efectivo paralelo.
+
+Nota sobre periodos
+-------------------
+El conjunto principal del examen son los cuatro archivos 2020-2023. Los logs de
+periodos-resumen.txt incluyen además 2019 como análisis complementario: 112 reglas
+son comunes a los cinco periodos y 147 a los cuatro periodos 2020-2023.
 
 Nota sobre fechas
 -----------------

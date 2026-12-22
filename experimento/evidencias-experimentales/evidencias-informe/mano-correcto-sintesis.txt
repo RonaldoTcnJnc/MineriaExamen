@@ -1,0 +1,32 @@
+CORRECCIÓN DE MANO.CSV
+======================
+
+Archivo reemplazado: /home/ronal/Documentos/MineriaExamen/mano.csv
+Archivo anterior archivado: evidencias-informe/mano-incorrecto.csv
+
+Validación del archivo nuevo
+- 20 campos en la cabecera.
+- 17 filas de atenciones.
+- Todos los anchos de fila: 20.
+- Usa nombres reconocidos por Fissal.hs: LIMA METROPOLITANA, Femenino/Masculino y servicios completos.
+
+Ejecutado
+./Fissal local 0.375 0 mano.csv +RTS -N16 -s
+
+Resultado
+- Canastas: 8
+- Items distintos: 16
+- Reglas: 24
+
+Reglas solicitadas
+- EDAD<18 -> G:LEUCEMIA: soporte 0.3750, confianza 1.0000, lift 2.00.
+- G:LEUCEMIA -> EDAD<18: soporte 0.3750, confianza 0.7500, lift 2.00.
+- G:LEUCEMIA -> S:HOSP: soporte 0.3750, confianza 0.7500, lift 1.50.
+- S:HOSP -> G:LEUCEMIA: soporte 0.3750, confianza 0.7500, lift 1.50.
+- SEXO:F -> S:HOSP: soporte 0.2500, confianza 0.4000, lift 0.80.
+- G:PROSTATA -> SEXO:M: soporte 0.1250, confianza 1.0000, lift 2.67.
+
+Evidencia completa
+- mano.log
+- mano-correcto.log
+- este resumen

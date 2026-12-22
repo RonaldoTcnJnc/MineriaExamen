@@ -1,0 +1,38 @@
+Pregunta 1 - Evidencia verificable
+==================================
+
+Sistema
+- GHC: 9.4.7
+- Localidad: es_MX.UTF-8
+- Primeros bytes de a1.csv: EF BB BF 44 4F 43 55 4D 45 4E 54 4F 5F 41 4E 4F
+- readFile: length . lines = 472631; incluye la cabecera.
+- Atenciones de datos en a1.csv: 472630.
+
+Archivos experimentales
+- a1.csv / periodo 2020: 472630 filas, 42336 pacientes, 2018-10-05 a 2020-12-30.
+- a2.csv / periodo 2021: 401459 filas, 39358 pacientes, 2013-03-25 a 2021-12-31.
+- a3.csv / periodo 2022: 513130 filas, 52600 pacientes, 2021-07-14 a 2022-12-30.
+- a4.csv / periodo 2023: 661925 filas, 63086 pacientes, 2022-07-20 a 2023-12-28.
+
+Fechas fuera del periodo nominal
+- a1.csv / 2020: 234236
+- a2.csv / 2021: 24330
+- a3.csv / 2022: 37135
+- a4.csv / 2023: 45306
+
+Columnas constantes observadas en a1.csv
+- PERIODO
+- GRUPO_COBERTURA
+- FECHA_CORTE
+No sirven para reglas útiles porque no varían dentro de ese archivo.
+
+Campos y comillas
+- Los cinco periodos tienen 20 campos en todas las filas de datos.
+- Conteo de filas con comillas: 3057, 1693, 2408, 3139 y 4034 para 2019-2023.
+- Cero campos contienen punto y coma interno en los cinco archivos.
+- Por eso B.split ';' es seguro para este conjunto observado.
+
+Salida real de fila para las dos primeras líneas de datos de a1.csv
+- ("100029", "EDAD40-59", ["G:MAMA", "LIMA", "S:CE", "SEXO:F"])
+- ("100051", "EDAD60+", ["G:MAMA", "LIMA", "S:CE", "SEXO:F"])
+Los documentos se muestran abreviados.

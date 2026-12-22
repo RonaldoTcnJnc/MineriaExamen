@@ -8,6 +8,8 @@ EVIDENCIA LOCAL POR PERIODOS Y TOP-15
 2023: Canastas: 63086   items distintos: 24   reglas: 184 | elapsed=1.120 s | maximum residency=113,771,024 bytes | allocated=4,203,617,408 bytes | reglas=184
 
 Reglas presentes en los cinco periodos (pares X -> Y): 112
+Los cuatro archivos principales del examen son 2020-2023; en esos cuatro periodos
+hay 147 reglas comunes. 2019 se incluye aquí como periodo complementario.
 EDAD18-39 -> LIMA
 EDAD18-39 -> REGIONES
 EDAD18-39 -> S:CE
@@ -126,3 +128,8 @@ N1 elapsed=2.640 s; N16 elapsed=1.600 s; speedup_16=1.6500x
 N24 elapsed=1.630 s; speedup_24=1.6196x
 Estimación Amdahl con N16: P=0.420202 (42.02% paralelizable); S_teorica_16=1.6500x
 Estimación Amdahl con N24: P=0.399209 (39.92% paralelizable); S_teorica_24=1.6196x
+En local-N16 se generaron 4 sparks: 3 se convirtieron y 1 se disipó. El trabajo
+paralelo por archivo limita a cuatro las tareas principales. Con k=4 y el mismo
+speedup medido, la estimación de Amdahl es P=0.525253 (52.53%). El cálculo con
+k=16 sigue la instrucción basada en 16 núcleos físicos del nodo 1; k=4 describe
+el límite de tareas útiles de esta implementación.
