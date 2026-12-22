@@ -1,0 +1,74 @@
+EVIDENCIA DE DATOS Y PERIODOS
+===============================
+
+Archivos de periodos del directorio datasets/
+- FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2019 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv
+  Filas: 152602
+  Pacientes distintos: 29190
+  Fecha: 2018-01-02 -> 2019-12-31
+  Tamaño: 45911663 bytes
+  SHA-256: 1b5cac163689f789d528820b1fce0028c5c1f400dcc0119daee32b88d996781a
+  Columnas: 20
+  Conteo por número de campos: {20: 152602}
+  Filas fuera del periodo: 9613
+  Fechas de ejemplo fuera del periodo: omitidas por privacidad.
+- FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2020 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv
+  Filas: 472630
+  Pacientes distintos: 42336
+  Fecha: 2018-10-05 -> 2020-12-30
+  Tamaño: 141341884 bytes
+  SHA-256: e5ad965d2a913e6c0e35c56b3caf18b2bd8c32d8f649e82f5154a37fa597640f
+  Columnas: 20
+  Conteo por número de campos: {20: 472630}
+  Filas fuera del periodo: 234236
+  Fechas de ejemplo fuera del periodo: omitidas por privacidad.
+- FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2021 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv
+  Filas: 401459
+  Pacientes distintos: 39358
+  Fecha: 2013-03-25 -> 2021-12-31
+  Tamaño: 121013387 bytes
+  SHA-256: dbfbeb2a639971beaaf9c7c2003b3b2b6ceb1feb7ef1ace6e8eaae0eec95fdb7
+  Columnas: 20
+  Conteo por número de campos: {20: 401459}
+  Filas fuera del periodo: 24330
+  Fechas de ejemplo fuera del periodo: omitidas por privacidad.
+- FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2022 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv
+  Filas: 513130
+  Pacientes distintos: 52600
+  Fecha: 2021-07-14 -> 2022-12-30
+  Tamaño: 154221031 bytes
+  SHA-256: 5a8a230f9849d4f521bf1ea268a4cb68d39670616657a9ab0ee0e32b3cb71c5a
+  Columnas: 20
+  Conteo por número de campos: {20: 513130}
+  Filas fuera del periodo: 37135
+  Fechas de ejemplo fuera del periodo: omitidas por privacidad.
+- FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2023 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv
+  Filas: 661925
+  Pacientes distintos: 63086
+  Fecha: 2022-07-20 -> 2023-12-28
+  Tamaño: 199538465 bytes
+  SHA-256: 353bacf38852792c247f9501f12b92982f582ac53ae092547cde114fcb488a1f
+  Columnas: 20
+  Conteo por número de campos: {20: 661925}
+  Filas fuera del periodo: 45306
+  Fechas de ejemplo fuera del periodo: omitidas por privacidad.
+
+Archivos usados por los experimentos a1.csv-a4.csv
+- a1.csv: filas=472630, pacientes=42336, rango=2018-10-05->2020-12-30, tamaño=141341884, sha256=e5ad965d2a913e6c0e35c56b3caf18b2bd8c32d8f649e82f5154a37fa597640f
+- a2.csv: filas=401459, pacientes=39358, rango=2013-03-25->2021-12-31, tamaño=121013387, sha256=dbfbeb2a639971beaaf9c7c2003b3b2b6ceb1feb7ef1ace6e8eaae0eec95fdb7
+- a3.csv: filas=513130, pacientes=52600, rango=2021-07-14->2022-12-30, tamaño=154221031, sha256=5a8a230f9849d4f521bf1ea268a4cb68d39670616657a9ab0ee0e32b3cb71c5a
+- a4.csv: filas=661925, pacientes=63086, rango=2022-07-20->2023-12-28, tamaño=199538465, sha256=353bacf38852792c247f9501f12b92982f582ac53ae092547cde114fcb488a1f
+
+Correspondencia por tamaño y SHA-256 con datasets/
+- a1.csv: ['FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2020 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv']
+- a2.csv: ['FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2021 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv']
+- a3.csv: ['FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2022 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv']
+- a4.csv: ['FISSAL - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODO 2023 - [FONDO INTANGIBLE SOLIDARIO DE SALUD].csv']
+
+Pacientes en más de un archivo a1.csv-a4.csv
+Pacientes presentes en al menos 2 archivos: 44978
+Identificadores omitidos por privacidad.
+
+Comprobacion de formato del archivo a1.csv
+Conteo por número de campos: {20: 472630}
+Columnas con el mismo valor en todas las filas: ['PERIODO', 'GRUPO_COBERTURA', 'FECHA_CORTE']

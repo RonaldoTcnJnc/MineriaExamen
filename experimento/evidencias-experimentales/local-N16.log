@@ -194,3 +194,28 @@ G:ESTOMAGO       -> SEXO:F             0.0674   0.5125     0.73
 G:LINFOMA        -> SEXO:F             0.0504   0.5095     0.72
 G:LEUCEMIA       -> SEXO:F             0.0398   0.4723     0.67
 EDAD<18          -> SEXO:F             0.0191   0.4449     0.63
+  12,478,715,744 bytes allocated in the heap
+     351,084,280 bytes copied during GC
+     464,825,296 bytes maximum residency (9 sample(s))
+      14,246,960 bytes maximum slop
+             723 MiB total memory in use (0 MB lost due to fragmentation)
+
+                                     Tot time (elapsed)  Avg pause  Max pause
+  Gen  0      1160 colls,  1160 par    0.536s   0.164s     0.0001s    0.0031s
+  Gen  1         9 colls,     8 par    2.897s   0.227s     0.0253s    0.1031s
+
+  Parallel GC work balance: 32.86% (serial 0%, perfect 100%)
+
+  TASKS: 34 (1 bound, 33 peak workers (33 total), using -N16)
+
+  SPARKS: 4 (3 converted, 0 overflowed, 0 dud, 0 GC'd, 1 fizzled)
+
+  INIT    time    0.004s  (  0.008s elapsed)
+  MUT     time    3.002s  (  1.192s elapsed)
+  GC      time    3.433s  (  0.391s elapsed)
+  EXIT    time    0.006s  (  0.009s elapsed)
+  Total   time    6.445s  (  1.600s elapsed)
+
+  Alloc rate    4,156,720,502 bytes per MUT second
+
+  Productivity  46.6% of total user, 74.5% of total elapsed

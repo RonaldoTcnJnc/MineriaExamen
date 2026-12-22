@@ -1,0 +1,36 @@
+Clasificación de reglas para la pregunta 5(b)
+=============================================
+
+Útiles / conocimiento nuevo
+1. EDAD<18 -> G:LEUCEMIA: soporte 0.0323, confianza 0.7521, lift 8.92.
+   Indica fuerte asociación infantil-adolescente con leucemia.
+2. G:PROSTATA -> SEXO:M: soporte 0.1040, confianza 0.9998, lift 3.38.
+   Confirma concentración masculina, con los casos excepcionales mostrando por qué la confianza no es exactamente 1.
+3. G:LEUCEMIA -> S:HOSP: soporte 0.0404, confianza 0.4795, lift 2.79.
+   Sugiere mayor necesidad de atención hospitalaria en leucemia.
+4. S:CE_NOMED -> S:QX_AMB: soporte 0.0283, confianza 0.3593, lift 2.54.
+   Puede orientar seguimiento y coordinación de servicios ambulatorios.
+
+Triviales / casi definidas por el diagnóstico o frecuencia
+1. G:PROSTATA -> SEXO:M: lift 3.38. Es altamente esperable por epidemiología y composición sexual del diagnóstico, por lo que puede considerarse parcialmente trivial.
+2. G:MAMA -> SEXO:F: soporte 0.2682, confianza 0.9615, lift 1.36.
+   Es fuerte, pero muy relacionada con la naturaleza anatómica del diagnóstico.
+3. G:CUELLO_UTERINO -> SEXO:F: soporte 0.2594, confianza 1.0000, lift 1.42.
+   Es casi determinista y se deduce de forma directa del diagnóstico.
+4. S:CE -> REGIONES / LIMA: varias reglas alrededor de lift 1.
+   Pueden ser triviales por la alta frecuencia global de consulta externa y región.
+
+Negativas / lift menor que 1
+1. SEXO:M -> S:CE: soporte 0.2405, confianza 0.8139, lift 0.99.
+2. LIMA -> EDAD60+: soporte 0.2749, confianza 0.4172, lift 0.99.
+3. EDAD60+ -> LIMA: soporte 0.2749, confianza 0.6540, lift 0.99.
+4. G:PROSTATA -> REGIONES: soporte 0.0424, confianza 0.4076, lift 0.99.
+
+Interpretación: lift ligeramente menor que 1 indica independencia o asociación negativa muy pequeña; no demuestran una relación útil fuerte.
+
+Recomendaciones propuestas
+--------------------------
+1. Crear rutas prioritarias de seguimiento y camas ambulatorias para menores con leucemia. Base: EDAD<18 -> G:LEUCEMIA, soporte 0.0323, confianza 0.7521, lift 8.92.
+2. Reforzar protocolos de derivación hospitalaria para pacientes con leucemia. Base: G:LEUCEMIA -> S:HOSP, soporte 0.0404, confianza 0.4795, lift 2.79.
+3. Mantener vigilancia ginecológica con priorización por sexo femenino y cáncer de cuello uterino. Base: G:CUELLO_UTERINO -> SEXO:F, soporte 0.2594, confianza 1.0000, lift 1.42.
+4. Revisar la distribución regional y continuidad de atención para población adulta mayor, sin afirmar causalidad. Base: EDAD60+ -> REGIONES, soporte 0.1684, confianza 0.4007, lift 0.97.

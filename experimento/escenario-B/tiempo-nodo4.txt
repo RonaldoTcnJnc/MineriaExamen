@@ -1,1 +1,0 @@
-Tiempo de conteo Nodo 4: 0.67 segundos | CPU: 98% | Memoria máxima: 119060 KB

@@ -22,3 +22,10 @@ dist-newstyle/
 *.save
 *.save*
 *.csv.p[0-9]*
+
+# Keep historical experiment backups out of the repository
+experimento/respaldo-2026-12-21/
+
+# Retain logs for the selected experiment evidence
+!experimento/evidencias-experimentales/**/*.log
+experimento/evidencias-experimentales/escenario-B/nodo4-count-sim.log

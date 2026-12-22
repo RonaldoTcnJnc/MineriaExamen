@@ -1,0 +1,18 @@
+15 reglas con mayor lift en local-N16
+===================================
+
+1. EDAD<18 -> G:LEUCEMIA | soporte=0.0323 | confianza=0.7521 | lift=8.92
+2. G:LEUCEMIA -> EDAD<18 | soporte=0.0323 | confianza=0.3828 | lift=8.92
+3. G:PROSTATA -> SEXO:M | soporte=0.1040 | confianza=0.9998 | lift=3.38
+4. SEXO:M -> G:PROSTATA | soporte=0.1040 | confianza=0.3519 | lift=3.38
+5. G:LEUCEMIA -> S:HOSP | soporte=0.0404 | confianza=0.4795 | lift=2.79
+6. EDAD<18 -> S:HOSP | soporte=0.0190 | confianza=0.4425 | lift=2.58
+7. S:CE_NOMED -> S:QX_AMB | soporte=0.0283 | confianza=0.3593 | lift=2.54
+8. S:CE_NOMED -> S:EMERG | soporte=0.0405 | confianza=0.5139 | lift=2.49
+9. S:CE_NOMED -> S:QX_INTERN | soporte=0.0241 | confianza=0.3059 | lift=2.28
+10. EDAD<18 -> S:QX_AMB | soporte=0.0133 | confianza=0.3108 | lift=2.20
+11. S:CE_NOMED -> S:OTRO | soporte=0.0510 | confianza=0.6474 | lift=2.19
+12. G:PROSTATA -> EDAD60+ | soporte=0.0919 | confianza=0.8838 | lift=2.10
+13. S:EMERG -> S:HOSP | soporte=0.0727 | confianza=0.3527 | lift=2.05
+14. S:HOSP -> S:EMERG | soporte=0.0727 | confianza=0.4233 | lift=2.05
+15. S:QX_INTERN -> S:OTRO | soporte=0.0769 | confianza=0.5738 | lift=1.94

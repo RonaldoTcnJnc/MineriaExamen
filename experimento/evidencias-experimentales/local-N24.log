@@ -1,3 +1,4 @@
+Canastas: 115703   items distintos: 24   reglas: 194
 X                -> Y                 soporte confianza     lift
 EDAD<18          -> G:LEUCEMIA         0.0323   0.7521     8.92
 G:LEUCEMIA       -> EDAD<18            0.0323   0.3828     8.92
@@ -193,3 +194,28 @@ G:ESTOMAGO       -> SEXO:F             0.0674   0.5125     0.73
 G:LINFOMA        -> SEXO:F             0.0504   0.5095     0.72
 G:LEUCEMIA       -> SEXO:F             0.0398   0.4723     0.67
 EDAD<18          -> SEXO:F             0.0191   0.4449     0.63
+  12,478,830,456 bytes allocated in the heap
+     321,797,192 bytes copied during GC
+     343,133,864 bytes maximum residency (9 sample(s))
+      10,678,616 bytes maximum slop
+             763 MiB total memory in use (0 MB lost due to fragmentation)
+
+                                     Tot time (elapsed)  Avg pause  Max pause
+  Gen  0      1178 colls,  1178 par    0.787s   0.170s     0.0001s    0.0030s
+  Gen  1         9 colls,     8 par    3.611s   0.207s     0.0230s    0.0896s
+
+  Parallel GC work balance: 27.16% (serial 0%, perfect 100%)
+
+  TASKS: 50 (1 bound, 49 peak workers (49 total), using -N24)
+
+  SPARKS: 4 (3 converted, 0 overflowed, 0 dud, 0 GC'd, 1 fizzled)
+
+  INIT    time    0.005s  (  0.015s elapsed)
+  MUT     time    3.273s  (  1.234s elapsed)
+  GC      time    4.398s  (  0.377s elapsed)
+  EXIT    time    0.006s  (  0.004s elapsed)
+  Total   time    7.681s  (  1.630s elapsed)
+
+  Alloc rate    3,813,059,638 bytes per MUT second
+
+  Productivity  42.6% of total user, 75.7% of total elapsed

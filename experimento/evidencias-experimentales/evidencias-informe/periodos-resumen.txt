@@ -1,0 +1,128 @@
+EVIDENCIA LOCAL POR PERIODOS Y TOP-15
+====================================
+
+2019: Canastas: 29190   items distintos: 24   reglas: 136 | elapsed=0.320 s | maximum residency=45,580,016 bytes | allocated=1,015,588,768 bytes | reglas=136
+2020: Canastas: 42336   items distintos: 24   reglas: 152 | elapsed=0.760 s | maximum residency=112,802,352 bytes | allocated=2,942,452,656 bytes | reglas=152
+2021: Canastas: 39358   items distintos: 24   reglas: 171 | elapsed=0.670 s | maximum residency=124,024,584 bytes | allocated=2,539,125,176 bytes | reglas=171
+2022: Canastas: 52600   items distintos: 24   reglas: 184 | elapsed=0.880 s | maximum residency=121,215,440 bytes | allocated=3,255,457,464 bytes | reglas=184
+2023: Canastas: 63086   items distintos: 24   reglas: 184 | elapsed=1.120 s | maximum residency=113,771,024 bytes | allocated=4,203,617,408 bytes | reglas=184
+
+Reglas presentes en los cinco periodos (pares X -> Y): 112
+EDAD18-39 -> LIMA
+EDAD18-39 -> REGIONES
+EDAD18-39 -> S:CE
+EDAD18-39 -> SEXO:F
+EDAD40-59 -> G:MAMA
+EDAD40-59 -> LIMA
+EDAD40-59 -> S:CE
+EDAD40-59 -> SEXO:F
+EDAD60+ -> LIMA
+EDAD60+ -> S:CE
+EDAD60+ -> SEXO:F
+EDAD60+ -> SEXO:M
+EDAD<18 -> G:LEUCEMIA
+EDAD<18 -> LIMA
+EDAD<18 -> S:CE
+EDAD<18 -> SEXO:F
+EDAD<18 -> SEXO:M
+G:COLON -> EDAD40-59
+G:COLON -> EDAD60+
+G:COLON -> LIMA
+G:COLON -> REGIONES
+G:COLON -> S:CE
+G:COLON -> SEXO:F
+G:COLON -> SEXO:M
+G:CUELLO_UTERINO -> EDAD40-59
+G:CUELLO_UTERINO -> S:CE
+G:CUELLO_UTERINO -> SEXO:F
+G:ESTOMAGO -> EDAD60+
+G:ESTOMAGO -> LIMA
+G:ESTOMAGO -> REGIONES
+G:ESTOMAGO -> S:CE
+G:ESTOMAGO -> SEXO:F
+G:ESTOMAGO -> SEXO:M
+G:LEUCEMIA -> EDAD<18
+G:LEUCEMIA -> LIMA
+G:LEUCEMIA -> S:CE
+G:LEUCEMIA -> SEXO:F
+G:LEUCEMIA -> SEXO:M
+G:LINFOMA -> EDAD60+
+G:LINFOMA -> LIMA
+G:LINFOMA -> S:CE
+G:LINFOMA -> SEXO:F
+G:LINFOMA -> SEXO:M
+G:MAMA -> EDAD40-59
+G:MAMA -> EDAD60+
+G:MAMA -> LIMA
+G:MAMA -> S:CE
+G:MAMA -> S:DX
+G:MAMA -> SEXO:F
+G:PROSTATA -> EDAD60+
+G:PROSTATA -> LIMA
+G:PROSTATA -> REGIONES
+G:PROSTATA -> S:CE
+G:PROSTATA -> SEXO:M
+LIMA -> EDAD40-59
+LIMA -> EDAD60+
+LIMA -> S:CE
+LIMA -> SEXO:F
+REGIONES -> EDAD40-59
+REGIONES -> EDAD60+
+REGIONES -> S:CE
+REGIONES -> SEXO:F
+S:CE -> EDAD40-59
+S:CE -> EDAD60+
+S:CE -> LIMA
+S:CE -> SEXO:F
+S:CE_NOMED -> EDAD40-59
+S:CE_NOMED -> EDAD60+
+S:CE_NOMED -> G:MAMA
+S:CE_NOMED -> S:CE
+S:CE_NOMED -> S:DX
+S:CE_NOMED -> SEXO:F
+S:DX -> EDAD40-59
+S:DX -> EDAD60+
+S:DX -> G:MAMA
+S:DX -> LIMA
+S:DX -> S:CE
+S:DX -> SEXO:F
+S:EMERG -> EDAD40-59
+S:EMERG -> EDAD60+
+S:EMERG -> S:CE
+S:EMERG -> SEXO:F
+S:EMERG -> SEXO:M
+S:HOSP -> EDAD60+
+S:HOSP -> LIMA
+S:HOSP -> REGIONES
+S:HOSP -> S:CE
+S:HOSP -> SEXO:F
+S:HOSP -> SEXO:M
+S:QX_AMB -> EDAD40-59
+S:QX_AMB -> EDAD60+
+S:QX_AMB -> REGIONES
+S:QX_AMB -> S:CE
+S:QX_AMB -> S:DX
+S:QX_AMB -> SEXO:F
+S:QX_INTERN -> EDAD40-59
+S:QX_INTERN -> EDAD60+
+S:QX_INTERN -> G:MAMA
+S:QX_INTERN -> LIMA
+S:QX_INTERN -> S:CE
+S:QX_INTERN -> SEXO:F
+S:QX_INTERN -> SEXO:M
+SEXO:F -> EDAD40-59
+SEXO:F -> EDAD60+
+SEXO:F -> G:CUELLO_UTERINO
+SEXO:F -> G:MAMA
+SEXO:F -> LIMA
+SEXO:F -> S:CE
+SEXO:M -> EDAD60+
+SEXO:M -> G:PROSTATA
+SEXO:M -> LIMA
+SEXO:M -> S:CE
+
+Amilistad de desempeño local
+N1 elapsed=2.640 s; N16 elapsed=1.600 s; speedup_16=1.6500x
+N24 elapsed=1.630 s; speedup_24=1.6196x
+Estimación Amdahl con N16: P=0.420202 (42.02% paralelizable); S_teorica_16=1.6500x
+Estimación Amdahl con N24: P=0.399209 (39.92% paralelizable); S_teorica_24=1.6196x

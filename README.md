@@ -30,6 +30,8 @@ MineriaExamen/
 ├── README.md
 ├── .gitignore
 ├── datasets/       # Datos originales (no versionados)
+├── experimento/
+│   └── evidencias-experimentales/ # Mediciones y resultados agregados
 └── salidas/        # Resultados generados (no versionados)
 ```
 
@@ -57,6 +59,8 @@ Los registros se distribuyen por hash de identificador de paciente, procurando q
 Los archivos originales corresponden a los periodos 2019–2023.
 
 Los CSV no se almacenan en este repositorio debido a su tamaño. Cada integrante debe disponer de los archivos que le correspondan para ejecutar las pruebas.
+
+Las mediciones y resultados agregados de la repetición distribuida se encuentran en [`experimento/evidencias-experimentales/`](experimento/evidencias-experimentales/). Los archivos originales y las particiones CSV no se incluyen.
 
 ## Compilación
 

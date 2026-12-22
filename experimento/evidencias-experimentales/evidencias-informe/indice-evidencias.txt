@@ -1,0 +1,67 @@
+ÍNDICE DE EVIDENCIAS PARA EL INFORME
+====================================
+
+Pregunta 1
+----------
+Archivo: datos-estadisticas.txt
+Contiene:
+- Filas y pacientes de los cinco periodos.
+- Rangos de FECHA_ATENCION.
+- Tamaños y SHA-256.
+- Fechas fuera del periodo declarado.
+- Conteo de campos por línea: exactamente 20.
+- Pacientes presentes en más de un archivo.
+- Correspondencia exacta entre a1.csv-a4.csv y los periodos 2020-2023.
+- Columnas constantes del archivo a1.csv: PERIODO, GRUPO_COBERTURA y FECHA_CORTE.
+
+Pregunta 2
+----------
+Archivo: mano.log
+Contiene: 8 canastas, 19 items distintos y 20 reglas con soporte mínimo 0.375.
+Base también disponible: mano.csv.
+Resultado adicional: el programa encuentra 8 transacciones/pacientes en lugar de 17 atenciones individuales.
+
+Pregunta 3
+----------
+Archivos principales:
+- ../local-N1.log
+- ../local-N16.log
+- ../local-N24.log
+- periodos-resumen.txt
+- 15-reglas-mayor-lift.txt
+Contienen: canastas, reglas, elapsed, máxima residencia, bytes allocados y cálculo aproximado de Amdahl.
+
+Pregunta 4
+----------
+Escenario A:
+- ../escenario-A/nodo1.cnt, nodo2.cnt, nodo3.cnt, nodo4.cnt
+- ../escenario-A/fusion.log
+- Logs nodo*-count.log y mediciones de transferencia.
+Escenario B:
+- ../escenario-B/nodo*-cnt y nodo*-count.log
+- ../escenario-B/fusion.log
+- Conteo paralelo: nodo*-sim.cnt y fusion-sim.log
+- Fragmentos distribuidos verificados.
+
+Pregunta 5
+----------
+- mediciones-resumen.txt: tiempos, transferencias, bytes y RTS de los dos escenarios.
+- periodos-resumen.txt: resultados locales por periodo.
+- clasificacion-reglas.txt: útiles, triviales, negativas y recomendaciones.
+- 15-reglas-mayor-lift.txt: 15 reglas principales globales.
+
+Interpretación que aún debe redactarse en el PDF
+------------------------------------------------
+1. Explicar por qué el procesamiento local coincide exactamente con el escenario B.
+2. Explicar por qué el escenario A produce menos canastas equivalentes y no coincide con local.
+3. Comparar los 15 primeros resultados por lift y justificarlo.
+4. Elegir dos recomendaciones y conectar los números de soporte, confianza y lift con decisiones operativas.
+5. Explicar por qué el promedio de confidencias locales no reemplaza la confianza global.
+6. Usar las tablas de tiempos solo con la unidad correcta:
+   - Máximo de los cuatro tiempos internos para la barrera paralela de conteo B: 5.214886 s.
+   - Tiempo global observado desde el coordinador: 10.652904 s.
+   - No sumar los cuatro conteos como tiempo efectivo paralelo.
+
+Nota sobre fechas
+-----------------
+La fecha mínima observada en un archivo no significa que todas sus atenciones sean del periodo declarado. Los archivos contienen atenciones fuera del rango histórico de su nombre, por lo que el rango real debe presentarse como dato observado y el rango esperado como dato del periodo del archivo.

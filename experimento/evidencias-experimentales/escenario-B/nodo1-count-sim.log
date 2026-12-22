@@ -1,0 +1,24 @@
+experimento/repeticion-2026-12-21/escenario-B/nodo1-sim.cnt: 29036 canastas
+   2,843,002,520 bytes allocated in the heap
+      82,961,776 bytes copied during GC
+      65,404,016 bytes maximum residency (10 sample(s))
+       1,975,184 bytes maximum slop
+             108 MiB total memory in use (0 MB lost due to fragmentation)
+
+                                     Tot time (elapsed)  Avg pause  Max pause
+  Gen  0       639 colls,     0 par    0.036s   0.037s     0.0001s    0.0001s
+  Gen  1        10 colls,     0 par    0.029s   0.029s     0.0029s    0.0086s
+
+  TASKS: 4 (1 bound, 3 peak workers (3 total), using -N1)
+
+  SPARKS: 0 (0 converted, 0 overflowed, 0 dud, 0 GC'd, 0 fizzled)
+
+  INIT    time    0.000s  (  0.000s elapsed)
+  MUT     time    0.579s  (  0.583s elapsed)
+  GC      time    0.065s  (  0.065s elapsed)
+  EXIT    time    0.001s  (  0.002s elapsed)
+  Total   time    0.645s  (  0.650s elapsed)
+
+  Alloc rate    4,911,787,858 bytes per MUT second
+
+  Productivity  89.8% of total user, 89.6% of total elapsed

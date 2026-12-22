@@ -1,0 +1,101 @@
+Evidencias LAN del 2026-12-21
+==============================
+
+Carpeta de resultados: experimento/evidencias-experimentales/
+Respaldos anteriores: experimento/respaldo-2026-12-21/ en nodo 1; respaldo-2026-12-21/ en nodos 2, 3 y 4.
+Los CSV originales y el codigo fuente se conservaron.
+
+Validacion de particiones
+-------------------------
+Archivo  Lineas original  Lineas en p0..p3  Resultado
+ a1.csv       472631          472630       solo cabecera excluida
+ a2.csv       401460          401459       solo cabecera excluida
+ a3.csv       513131          513130       solo cabecera excluida
+ a4.csv       661926          661925       solo cabecera excluida
+
+Tiempo de particionamiento (segundos)
+-------------------------------------
+a1 en nodo 1: 0.420
+a2 en nodo 2: 0.883
+a3 en nodo 3: 1.150
+a4 en nodo 4: 4.420
+
+Modo local
+----------
+N      Canastas  Items  Reglas  Elapsed (s)  Maximum residency (bytes)
+1      115703    24     194     2.640        315152992
+16     115703    24     194     1.600        464825296
+24     115703    24     194     1.630        343133864
+El coordinador tiene 16 nucleos fisicos y 24 procesadores logicos. N16 es la medida principal segun nucleos fisicos; N24 se conserva como comparacion.
+Speedup N1/N16: 1.65x. Speedup N1/N24: 1.62x.
+
+Escenario A: un CSV por nodo
+----------------------------
+Nodo  Canastas  Elapsed contar (s)  Maximum residency (bytes)
+1     42336     0.630               99420512
+2     39358     1.170              117278656
+3     52600     2.170              115516928
+4     63086     6.397              108222728
+Fusion: 197380 canastas, 24 items, 173 reglas; elapsed 0.010 s; maximum residency 176544 bytes.
+Transferencia de .cnt al coordinador:
+Nodo 2: 6773 bytes, 0.21 s; nodo 3: 6763 bytes, 0.16 s; nodo 4: 7074 bytes, 0.72 s.
+Total .cnt transferidos: 20610 bytes; suma de tiempos SCP: 1.09 s.
+
+Escenario B: particion por paciente
+-----------------------------------
+Nodo  Canastas  Elapsed contar (s)  Maximum residency (bytes)
+1     29036     0.730               65399888
+2     28934     1.410               64872808
+3     28801     1.780               64989968
+4     28932     3.284               65300792
+Suma de canastas por nodo: 115703.
+Fusion: 115703 canastas, 24 items, 194 reglas; elapsed 0.010 s; maximum residency 180728 bytes.
+La tabla de reglas de B y la local, antes de RTS, tiene el mismo SHA-256: 447ecb0ad84a202e957674c3f10e3953ce35032942d90c04828ede0a6b4a3065.
+
+Medicion simultanea adicional de escenario B
+--------------------------------------------
+Los cuatro comandos contar fueron lanzados al mismo tiempo mediante GNU Parallel desde el nodo 1.
+Nodo 1: 29036 canastas, 0.655445 s internos.
+Nodo 2: 28934 canastas, 1.402680 s internos.
+Nodo 3: 28801 canastas, 1.710926 s internos.
+Nodo 4: 28932 canastas, 5.214886 s internos.
+Suma de canastas: 115703.
+Tiempo efectivo de la fase paralela de conteo: 5.214886 s, definido como el maximo de los cuatro tiempos internos.
+Tiempo global observado desde el coordinador: 10.652904 s; incluye apertura de las sesiones SSH y el lanzamiento de los procesos.
+Fusion simultanea: 115703 canastas, 24 items, 194 reglas.
+La tabla de reglas coincide exactamente con local-N16 y con la fusion B anterior; SHA-256 de la tabla: 447ecb0ad84a202e957674c3f10e3953ce35032942d90c04828ede0a6b4a3065.
+Los archivos nuevos son nodo*-sim.cnt, fusion-sim.log y nodo*-count-sim.log en escenario-B/.
+
+Transferencias de fragmentos CSV
+--------------------------------
+Fragmento  Origen -> destino  Bytes      SCP elapsed (s)  Ruta
+ a1.p1     1 -> 2             35638712       0.64         directa
+ a1.p2     1 -> 3             35277551       3.17         directa
+ a1.p3     1 -> 4             34843252       1.13         directa
+ a2.p0     2 -> 1             30782986       0.54         directa
+ a2.p2     2 -> 3             29105941       2.90         scp -3 por nodo 1
+ a2.p3     2 -> 4             30850498       1.53         scp -3 por nodo 1
+ a3.p0     3 -> 1             38517672       3.45         directa
+ a3.p1     3 -> 2             38060787       3.71         scp -3 por nodo 1
+ a3.p3     3 -> 4             39631319       4.18         scp -3 por nodo 1
+ a4.p0     4 -> 1             49994310       1.55         directa
+ a4.p1     4 -> 2             49417878       1.72         scp -3 por nodo 1
+ a4.p2     4 -> 3             49006855       5.01         scp -3 por nodo 1
+
+Carga util de los 12 fragmentos enviados: 461127761 bytes.
+Seis transferencias remoto-a-remoto usaron scp -3 y pasaron por nodo 1, agregando un segundo recorrido de 236073278 bytes.
+Trafico fisico estimado de CSV en enlaces: 697201039 bytes; suma secuencial de tiempos SCP: 29.53 s.
+Bytes de fragmentos recibidos por destino (sin contar el fragmento propio local):
+Nodo 1: 119294968; nodo 2: 123117377; nodo 3: 113390347; nodo 4: 105325069.
+
+Transferencias de conteos B al coordinador:
+Nodo 2: 6747 bytes, 0.22 s; nodo 3: 6776 bytes, 0.21 s; nodo 4: 7038 bytes, 0.55 s.
+Total .cnt: 20561 bytes; suma de tiempos SCP: 0.98 s.
+
+Notas
+-----
+- Se conservan dos mediciones del conteo B: la secuencial anterior y la simultanea nueva. Para el tiempo paralelo use el maximo interno de 5.214886 s o el tiempo global de 10.652904 s segun la barrera definida; no use su suma.
+- La suma secuencial de los conteos individuales no representa tiempo de ejecucion simultanea.
+- Los cruces remoto-a-remoto se canalizaron por el coordinador con scp -3; las mediciones de red reflejan esa ruta.
+- Los resultados anteriores se conservaron en respaldos fechados y no se mezclaron con esta repeticion.
+- Los logs RTS, .cnt y fusiones estan en las carpetas escenario-A/ y escenario-B/ de esta repeticion.

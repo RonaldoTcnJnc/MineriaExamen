@@ -1,0 +1,45 @@
+Canastas: 8   items distintos: 19   reglas: 20
+X                -> Y                 soporte confianza     lift
+S:DX             -> SEXO:F             0.3750   0.6000     1.20
+SEXO:F           -> S:DX               0.3750   0.7500     1.20
+EDAD40-59        -> REGIONES           0.3750   1.0000     1.00
+REGIONES         -> EDAD40-59          0.3750   0.3750     1.00
+EDAD40-59        -> S:CE               0.3750   1.0000     1.00
+S:CE             -> EDAD40-59          0.3750   0.3750     1.00
+REGIONES         -> S:CE               1.0000   1.0000     1.00
+S:CE             -> REGIONES           1.0000   1.0000     1.00
+REGIONES         -> S:DX               0.6250   0.6250     1.00
+S:DX             -> REGIONES           0.6250   1.0000     1.00
+REGIONES         -> SEXO:F             0.5000   0.5000     1.00
+SEXO:F           -> REGIONES           0.5000   1.0000     1.00
+REGIONES         -> SEXO:M             0.5000   0.5000     1.00
+SEXO:M           -> REGIONES           0.5000   1.0000     1.00
+S:CE             -> S:DX               0.6250   0.6250     1.00
+S:DX             -> S:CE               0.6250   1.0000     1.00
+S:CE             -> SEXO:F             0.5000   0.5000     1.00
+SEXO:F           -> S:CE               0.5000   1.0000     1.00
+S:CE             -> SEXO:M             0.5000   0.5000     1.00
+SEXO:M           -> S:CE               0.5000   1.0000     1.00
+       1,655,624 bytes allocated in the heap
+         150,592 bytes copied during GC
+         211,928 bytes maximum residency (1 sample(s))
+         156,712 bytes maximum slop
+              81 MiB total memory in use (0 MB lost due to fragmentation)
+
+                                     Tot time (elapsed)  Avg pause  Max pause
+  Gen  0         0 colls,     0 par    0.000s   0.000s     0.0000s    0.0000s
+  Gen  1         1 colls,     0 par    0.000s   0.000s     0.0003s    0.0003s
+
+  TASKS: 34 (1 bound, 33 peak workers (33 total), using -N16)
+
+  SPARKS: 1 (0 converted, 0 overflowed, 0 dud, 0 GC'd, 1 fizzled)
+
+  INIT    time    0.003s  (  0.012s elapsed)
+  MUT     time    0.001s  (  0.001s elapsed)
+  GC      time    0.000s  (  0.000s elapsed)
+  EXIT    time    0.004s  (  0.008s elapsed)
+  Total   time    0.008s  (  0.020s elapsed)
+
+  Alloc rate    1,982,208,749 bytes per MUT second
+
+  Productivity  10.8% of total user, 3.7% of total elapsed
